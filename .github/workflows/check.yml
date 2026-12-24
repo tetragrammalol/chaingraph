@@ -19,7 +19,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/release-check.mjs
-      - run: docker buildx bake --check release-platform
+      # The default docker driver unpacks loaded images, which conflicts with the
+      # rewrite-timestamp exporter option used for reproducible release builds.
+      # --check only validates the build, so skip the image export here.
+      - run: docker buildx bake --check --set '*.output=type=cacheonly' release-platform
       - run: npm run check
       - name: Verify runtime license notices
         run: npm run licenses && git diff --exit-code -- THIRD_PARTY_NOTICES.md
